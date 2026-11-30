@@ -1,54 +1,37 @@
-import PageHero from "@/components/global/PageHero";
-
-import EventImage from "@/components/event-page/EventImage";
-import EventInformation from "@/components/event-page/EventInformation";
-import EventProgram from "@/components/event-page/EventProgram";
-import EventAbout from "@/components/event-page/EventAbout";
-
-import { getEventById } from "@/lib/eventApi";
-
-// === EVENT DETAILS PAGE ===
-
-export default async function EventDetails({ params }) {
-  const { id } = await params;
-
-  // === FETCH EVENT DATA ===
-
-  const event = await getEventById(id);
-
+export default function EventAbout({ event }) {
   return (
-    <main>
+    <section
+      aria-labelledby="about-event-heading"
+      className="w-full border-t border-white/20 pt-10 md:pt-14"
+    >
+      <h2
+        id="about-event-heading"
+        className="mb-6 text-left text-2xl font-medium uppercase md:text-3xl"
+      >
+        About the Event
+      </h2>
 
-      {/* === PAGE HERO === */}
+      {/* === EVENT DESCRIPTION === */}
+      {event.description && (
+        <p className="mb-8 text-lg leading-relaxed text-white">
+          {event.description}
+        </p>
+      )}
 
-      <PageHero title={event.title} showLine />
-
-      <article className="container-content py-10 text-white md:py-14">
-
-        {/* === EVENT IMAGE === */}
-
-        <EventImage
-          heroAsset={event.heroAsset}
-          title={event.title}
-        />
-
-        {/* === PRIMARY EVENT INFORMATION === */}
-
-        <EventInformation event={event} />
-
-        {/* === EVENT PROGRAM AND BOOKING === */}
-
-        <EventProgram event={event} />
-
-        {/* === ABOUT THE EVENT === */}
-
-        <EventAbout
-          description={event.description}
-          content={event.content}
-        />
-
-      </article>
-
-    </main>
+      {/* === EVENT CONTENT === */}
+      <div className="columns-1 gap-10 lg:columns-2 lg:gap-16">
+        {event.content
+          ?.split("\n\n")
+          .filter(Boolean)
+          .map((paragraph, index) => (
+            <p
+              key={index}
+              className="mb-5 leading-8 text-gray-300"
+            >
+              {paragraph}
+            </p>
+          ))}
+      </div>
+    </section>
   );
 }

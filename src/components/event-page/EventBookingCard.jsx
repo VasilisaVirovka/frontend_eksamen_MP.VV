@@ -1,7 +1,4 @@
 import Link from "next/link";
-import EventInfoItem from "./EventInfoItem";
-
-// === EVENT BOOKING CARD ===
 
 export default function EventBookingCard({ event }) {
   return (
@@ -13,9 +10,6 @@ export default function EventBookingCard({ event }) {
         p-6 md:p-8
       "
     >
-
-      {/* Card heading */}
-
       <h2
         id="event-details-heading"
         className="mb-6 text-left text-xl font-medium uppercase"
@@ -23,26 +17,42 @@ export default function EventBookingCard({ event }) {
         Event Details
       </h2>
 
-      {/* Additional event information */}
-
       <dl className="space-y-5">
+        {/* === PRICE === */}
+        <div className="flex items-center justify-between gap-4">
+          <dt className="text-xs uppercase tracking-wide text-gray-400">
+            Price
+          </dt>
 
-        <EventInfoItem label="Price" variant="inline">
-          {event.price}
-        </EventInfoItem>
+          <dd className="text-right font-medium">
+            {event.price}
+          </dd>
+        </div>
 
-        <EventInfoItem label="Age Limit" variant="inline">
-          {event.ageLimit}
-        </EventInfoItem>
+        {/* === AGE LIMIT === */}
+        <div className="flex items-center justify-between gap-4">
+          <dt className="text-xs uppercase tracking-wide text-gray-400">
+            Age Limit
+          </dt>
 
-        <EventInfoItem label="Category" variant="inline">
-          {event.category}
-        </EventInfoItem>
+          <dd className="text-right font-medium">
+            {event.ageLimit}
+          </dd>
+        </div>
 
+        {/* === CATEGORY === */}
+        <div className="flex items-center justify-between gap-4">
+          <dt className="text-xs uppercase tracking-wide text-gray-400">
+            Category
+          </dt>
+
+          <dd className="text-right font-medium">
+            {event.category}
+          </dd>
+        </div>
       </dl>
 
-      {/* Navigate to booking with the selected event ID */}
-
+      {/* === BOOKING BUTTON === */}
       <Link
         href={`/booking?eventId=${event.id}`}
         className="
@@ -61,7 +71,6 @@ export default function EventBookingCard({ event }) {
       >
         Book Table
       </Link>
-
     </aside>
   );
 }

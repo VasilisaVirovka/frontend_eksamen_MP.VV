@@ -1,14 +1,11 @@
-// === EVENT SCHEDULE COMPONENT ===
-
 export default function EventSchedule({ schedule }) {
-  // Do not render an empty schedule
-  if (!schedule?.length) return null;
+  // Viser kun sektionen, hvis der findes et program.
+  if (!schedule?.length) {
+    return null;
+  }
 
   return (
     <section aria-labelledby="schedule-heading">
-
-      {/* Section heading */}
-
       <h2
         id="schedule-heading"
         className="mb-6 text-left text-2xl font-medium uppercase"
@@ -16,12 +13,10 @@ export default function EventSchedule({ schedule }) {
         Schedule
       </h2>
 
-      {/* Chronological event schedule */}
-
       <ol className="space-y-1">
         {schedule.map((item, index) => (
           <li
-            key={`${item.time}-${index}`}
+            key={index}
             className="
               flex items-start gap-5
               border-b border-white/10
@@ -38,7 +33,6 @@ export default function EventSchedule({ schedule }) {
           </li>
         ))}
       </ol>
-
     </section>
   );
 }

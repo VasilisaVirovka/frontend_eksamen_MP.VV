@@ -1,22 +1,17 @@
-// === EVENT LINEUP COMPONENT ===
-
 export default function EventLineup({ lineup }) {
-  // Do not render an empty lineup
-  if (!lineup?.length) return null;
+  // Viser kun sektionen, hvis der findes artister.
+  if (!lineup?.length) {
+    return null;
+  }
 
   return (
     <section aria-labelledby="lineup-heading">
-
-      {/* Section heading */}
-
       <h2
         id="lineup-heading"
         className="mb-6 text-left text-2xl font-medium uppercase"
       >
         Lineup
       </h2>
-
-      {/* List of artists */}
 
       <ul className="space-y-4">
         {lineup.map((artist, index) => (
@@ -28,7 +23,6 @@ export default function EventLineup({ lineup }) {
           </li>
         ))}
       </ul>
-
     </section>
   );
 }
