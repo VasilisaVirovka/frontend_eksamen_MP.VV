@@ -7,28 +7,39 @@ import Image from "next/image";
 import trackThumb from "../../assets/home/track_thumb.jpg";
 import track1 from "../../assets/home/track1.jpg";
 import track2 from "../../assets/home/track2.jpg";
+import track4 from "../../assets/home/track4.jpg";
+import track5 from "../../assets/home/track5.jpg";
 
 const tracks = [
   {
     id: 1,
-    title: "Black Box Funky",
-    artist: "Night Club",
+    title: "YOU BELONG WITH ME 2",
     image: trackThumb,
     audio: "/audio/black-box-funky.mp3",
   },
   {
     id: 2,
-    title: "Euphoria",
-    artist: "Night Club",
+    title: "EUPHORIA",
     image: track1,
     audio: "/audio/euphoria.mp3",
   },
   {
     id: 3,
-    title: "Fashion Red Tape",
-    artist: "Night Club",
+    title: "FASHION RED TAPE",
     image: track2,
     audio: "/audio/fashion-red-tape.mp3",
+  },
+  {
+    id: 4,
+    title: "TRACK 4",
+    image: track4,
+    audio: null,
+  },
+  {
+    id: 5,
+    title: "TRACK 5",
+    image: track5,
+    audio: null,
   },
 ];
 
@@ -39,6 +50,94 @@ function formatTime(seconds) {
   const remainingSeconds = Math.floor(seconds % 60);
 
   return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+}
+
+function PreviousIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M6 5H4V19H6V5Z" />
+      <path d="M20 5L9 12L20 19V5Z" />
+    </svg>
+  );
+}
+
+function NextIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18 5H20V19H18V5Z" />
+      <path d="M4 5L15 12L4 19V5Z" />
+    </svg>
+  );
+}
+
+function PlayIcon({ playing = false }) {
+  return playing ? (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1" />
+      <rect x="14" y="4" width="4" height="16" rx="1" />
+    </svg>
+  ) : (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 4.5C7 3.7 7.9 3.2 8.6 3.6L19 10.1C19.7 10.5 19.7 11.5 19 11.9L8.6 18.4C7.9 18.8 7 18.3 7 17.5V4.5Z" />
+    </svg>
+  );
+}
+
+function ShuffleIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M16 3H21V8M21 3L14 10M4 7H6C10 7 14 17 18 17H21M17 14L21 17L17 20M4 17H6C7.4 17 8.6 15.9 9.7 14.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function VolumeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 10V14H8L13 18V6L8 10H4Z"
+        fill="currentColor"
+      />
+      <path
+        d="M16 9C17.7 10.7 17.7 13.3 16 15M18.5 6.5C21.5 9.5 21.5 14.5 18.5 17.5"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function ArrowLeft() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M15 5L8 12L15 19"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
+function ArrowRight() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M9 5L16 12L9 19"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
 }
 
 export default function MusicPlayer() {
@@ -53,7 +152,6 @@ export default function MusicPlayer() {
 
   const currentTrack = tracks[currentTrackIndex];
 
-  // Play or pause the selected track
   useEffect(() => {
     const audio = audioRef.current;
 
@@ -61,16 +159,13 @@ export default function MusicPlayer() {
 
     audio.volume = volume;
 
-    if (isPlaying) {
-      audio.play().catch(() => {
-        setIsPlaying(false);
-      });
+    if (isPlaying && currentTrack.audio) {
+      audio.play().catch(() => setIsPlaying(false));
     } else {
       audio.pause();
     }
   }, [isPlaying, currentTrackIndex, volume]);
 
-  // Reset playback position when changing track
   useEffect(() => {
     const audio = audioRef.current;
 
@@ -81,67 +176,70 @@ export default function MusicPlayer() {
     setDuration(0);
   }, [currentTrackIndex]);
 
-  // Update current playback time
   function handleTimeUpdate() {
-    if (!audioRef.current) return;
-
-    setCurrentTime(audioRef.current.currentTime);
+    if (audioRef.current) {
+      setCurrentTime(audioRef.current.currentTime);
+    }
   }
 
-  // Read the track duration
   function handleLoadedMetadata() {
-    if (!audioRef.current) return;
-
-    setDuration(audioRef.current.duration);
-  }
-
-  // Play next track
-  function playNext() {
-    let nextIndex;
-
-    if (isShuffle && tracks.length > 1) {
-      do {
-        nextIndex = Math.floor(Math.random() * tracks.length);
-      } while (nextIndex === currentTrackIndex);
-    } else {
-      nextIndex = (currentTrackIndex + 1) % tracks.length;
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
     }
-
-    setCurrentTrackIndex(nextIndex);
-    setIsPlaying(true);
   }
 
-  // Play previous track
-  function playPrevious() {
-    const previousIndex =
-      (currentTrackIndex - 1 + tracks.length) % tracks.length;
-
-    setCurrentTrackIndex(previousIndex);
-    setIsPlaying(true);
-  }
-
-  // Select a track from the gallery
   function selectTrack(index) {
-    if (index === currentTrackIndex) {
-      setIsPlaying((previous) => !previous);
-      return;
-    }
+    if (!tracks[index].audio) return;
 
     setCurrentTrackIndex(index);
     setIsPlaying(true);
   }
 
-  // Seek to a selected position
+  function getPlayableTracks() {
+    return tracks
+      .map((track, index) => (track.audio ? index : null))
+      .filter((index) => index !== null);
+  }
+
+  function playNext() {
+    const playableTracks = getPlayableTracks();
+    const currentPosition = playableTracks.indexOf(currentTrackIndex);
+
+    let nextPosition;
+
+    if (isShuffle && playableTracks.length > 1) {
+      do {
+        nextPosition = Math.floor(Math.random() * playableTracks.length);
+      } while (nextPosition === currentPosition);
+    } else {
+      nextPosition = (currentPosition + 1) % playableTracks.length;
+    }
+
+    setCurrentTrackIndex(playableTracks[nextPosition]);
+    setIsPlaying(true);
+  }
+
+  function playPrevious() {
+    const playableTracks = getPlayableTracks();
+    const currentPosition = playableTracks.indexOf(currentTrackIndex);
+
+    const previousPosition =
+      (currentPosition - 1 + playableTracks.length) %
+      playableTracks.length;
+
+    setCurrentTrackIndex(playableTracks[previousPosition]);
+    setIsPlaying(true);
+  }
+
   function handleSeek(event) {
     const newTime = Number(event.target.value);
 
-    if (!audioRef.current) return;
-
-    audioRef.current.currentTime = newTime;
-    setCurrentTime(newTime);
+    if (audioRef.current) {
+      audioRef.current.currentTime = newTime;
+      setCurrentTime(newTime);
+    }
   }
 
-  // Change volume
   function handleVolumeChange(event) {
     const newVolume = Number(event.target.value);
 
@@ -153,194 +251,296 @@ export default function MusicPlayer() {
   }
 
   return (
-    <section className="bg-black px-5 py-12 text-white sm:px-8 sm:py-16">
-      <div className="mx-auto max-w-6xl">
+    <section className="bg-black px-5 pb-12 pt-9 text-white sm:px-8 sm:pb-20 sm:pt-14">
+      <div className="mx-auto max-w-[1200px]">
 
         {/* Heading */}
-        <div className="mb-8 text-center sm:mb-12">
-          <h2 className="text-xl font-bold tracking-wider sm:text-3xl">
-            NIGHT CLUB TRACK
-          </h2>
-        </div>
+        <h2 className="mb-8 text-center text-[12px] font-medium tracking-[0.12em] sm:mb-12 sm:text-[17px]">
+          NIGHT CLUB TRACK
+        </h2>
 
-        {/* Audio element */}
+        {/* Audio */}
         <audio
           ref={audioRef}
-          src={currentTrack.audio}
+          src={currentTrack.audio || undefined}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={playNext}
           preload="metadata"
         />
 
-        {/* Main player */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-[1fr_1.2fr] sm:items-center sm:gap-10">
+        {/* Desktop player */}
+        <div className="mx-auto hidden max-w-[1000px] grid-cols-[150px_1fr] items-center gap-6 sm:grid">
 
-          {/* Track artwork */}
+          {/* Cover image */}
           <div className="relative aspect-square overflow-hidden">
             <Image
               src={currentTrack.image}
-              alt={`${currentTrack.title} artwork`}
+              alt={currentTrack.title}
               fill
-              priority
-              sizes="(max-width: 640px) 100vw, 50vw"
+              sizes="150px"
               className="object-cover"
             />
-
-            {/* Play button overlay */}
-            <button
-              type="button"
-              onClick={() => setIsPlaying((previous) => !previous)}
-              aria-label={isPlaying ? "Pause track" : "Play track"}
-              className="absolute inset-0 flex items-center justify-center bg-black/20 transition hover:bg-black/40"
-            >
-              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-primary)] text-3xl text-white transition hover:scale-110">
-                {isPlaying ? "Ⅱ" : "▶"}
-              </span>
-            </button>
           </div>
 
-          {/* Player controls */}
-          <div className="flex flex-col justify-center gap-6">
+          {/* Controls */}
+          <div className="flex min-w-0 flex-col justify-center">
 
-            {/* Track information */}
-            <div>
-              <p className="mb-2 text-sm uppercase tracking-widest text-[var(--color-primary)]">
-                Now playing
-              </p>
+            <p className="mb-5 text-[11px] font-medium">
+              {currentTrack.title}
+            </p>
 
-              <h3 className="text-2xl font-bold sm:text-3xl">
-                {currentTrack.title}
-              </h3>
+            {/* Progress */}
+            <input
+              type="range"
+              min="0"
+              max={duration || 0}
+              step="0.1"
+              value={Math.min(currentTime, duration || 0)}
+              onChange={handleSeek}
+              aria-label="Track progress"
+              className="music-range h-[3px] w-full cursor-pointer"
+            />
 
-              <p className="mt-1 text-sm text-white/60">
-                {currentTrack.artist}
-              </p>
+            <div className="mt-3 text-[9px]">
+              {formatTime(currentTime)} / {formatTime(duration)}
             </div>
 
-            {/* Playback controls */}
-            <div className="flex items-center justify-center gap-8 sm:justify-start">
-              <button
-                type="button"
-                onClick={playPrevious}
-                aria-label="Previous track"
-                className="text-2xl transition hover:text-[var(--color-primary)]"
-              >
-                ⏮
-              </button>
+            {/* Controls and volume */}
+            <div className="mt-5 flex items-center justify-between">
 
-              <button
-                type="button"
-                onClick={() => setIsPlaying((previous) => !previous)}
-                aria-label={isPlaying ? "Pause" : "Play"}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-primary)] text-2xl transition hover:scale-105"
-              >
-                {isPlaying ? "Ⅱ" : "▶"}
-              </button>
+              <div className="flex items-center gap-5">
 
-              <button
-                type="button"
-                onClick={playNext}
-                aria-label="Next track"
-                className="text-2xl transition hover:text-[var(--color-primary)]"
-              >
-                ⏭
-              </button>
+                <button
+                  type="button"
+                  onClick={playPrevious}
+                  aria-label="Previous track"
+                  className="h-4 w-4 transition hover:text-[var(--color-primary)]"
+                >
+                  <PreviousIcon />
+                </button>
 
-              <button
-                type="button"
-                onClick={() => setIsShuffle((previous) => !previous)}
-                aria-label="Toggle shuffle"
-                aria-pressed={isShuffle}
-                className={`text-xl transition hover:text-[var(--color-primary)] ${
-                  isShuffle
-                    ? "text-[var(--color-primary)]"
-                    : "text-white/60"
-                }`}
-              >
-                🔀
-              </button>
-            </div>
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((previous) => !previous)}
+                  aria-label={isPlaying ? "Pause" : "Play"}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white p-[6px] transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                >
+                  <PlayIcon playing={isPlaying} />
+                </button>
 
-            {/* Progress bar */}
-            <div className="flex flex-col gap-2">
-              <input
-                type="range"
-                min="0"
-                max={duration || 0}
-                step="0.1"
-                value={Math.min(currentTime, duration || 0)}
-                onChange={handleSeek}
-                aria-label="Track progress"
-                className="w-full cursor-pointer accent-[var(--color-primary)]"
-              />
+                <button
+                  type="button"
+                  onClick={playNext}
+                  aria-label="Next track"
+                  className="h-4 w-4 transition hover:text-[var(--color-primary)]"
+                >
+                  <NextIcon />
+                </button>
 
-              <div className="flex justify-between text-xs text-white/60">
-                <span>{formatTime(currentTime)}</span>
-                <span>{formatTime(duration)}</span>
+                <button
+                  type="button"
+                  onClick={() => setIsShuffle((previous) => !previous)}
+                  aria-label="Toggle shuffle"
+                  aria-pressed={isShuffle}
+                  className={`h-4 w-4 transition hover:text-[var(--color-primary)] ${
+                    isShuffle ? "text-[var(--color-primary)]" : ""
+                  }`}
+                >
+                  <ShuffleIcon />
+                </button>
               </div>
-            </div>
 
-            {/* Volume */}
-            <div className="flex items-center gap-4">
-              <span className="text-sm">Volume</span>
+              {/* Volume */}
+              <div className="flex items-center gap-3">
+                <span className="h-4 w-4">
+                  <VolumeIcon />
+                </span>
 
-              <span className="text-lg" aria-hidden="true">
-                🔊
-              </span>
-
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={volume}
-                onChange={handleVolumeChange}
-                aria-label="Volume"
-                className="w-full max-w-48 cursor-pointer accent-[var(--color-primary)]"
-              />
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={volume}
+                  onChange={handleVolumeChange}
+                  aria-label="Volume"
+                  className="music-range h-[3px] w-24 cursor-pointer"
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Track gallery */}
-        <div className="mt-12 sm:mt-16">
+        {/* Mobile player controls */}
+        <div className="mx-auto max-w-[360px] sm:hidden">
 
-          <div className="mb-6 flex items-center justify-between">
-            <h3 className="text-sm font-bold tracking-widest sm:text-base">
-              MORE TRACKS
-            </h3>
+          <p className="mb-5 text-center text-[8px] font-medium">
+            {currentTrack.title}
+          </p>
 
-            <div className="flex gap-3">
-              <button
-                type="button"
-                onClick={playPrevious}
-                aria-label="Previous track"
-                className="flex h-9 w-9 items-center justify-center border border-white/40 transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]"
-              >
-                ←
-              </button>
+          {/* Progress */}
+          <input
+            type="range"
+            min="0"
+            max={duration || 0}
+            step="0.1"
+            value={Math.min(currentTime, duration || 0)}
+            onChange={handleSeek}
+            aria-label="Track progress"
+            className="music-range h-[2px] w-full cursor-pointer"
+          />
 
-              <button
-                type="button"
-                onClick={playNext}
-                aria-label="Next track"
-                className="flex h-9 w-9 items-center justify-center border border-white/40 transition hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]"
-              >
-                →
-              </button>
-            </div>
+          <div className="mt-2 text-center text-[7px]">
+            {formatTime(currentTime)} / {formatTime(duration)}
           </div>
 
-          <div className="grid grid-cols-3 gap-3 sm:gap-6">
+          {/* Playback controls */}
+          <div className="mt-5 flex items-center justify-center gap-4">
+
+            <button
+              type="button"
+              onClick={playPrevious}
+              aria-label="Previous track"
+              className="h-[13px] w-[13px]"
+            >
+              <PreviousIcon />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsPlaying((previous) => !previous)}
+              aria-label={isPlaying ? "Pause" : "Play"}
+              className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white p-[5px]"
+            >
+              <PlayIcon playing={isPlaying} />
+            </button>
+
+            <button
+              type="button"
+              onClick={playNext}
+              aria-label="Next track"
+              className="h-[13px] w-[13px]"
+            >
+              <NextIcon />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsShuffle((previous) => !previous)}
+              aria-label="Toggle shuffle"
+              className={`h-[13px] w-[13px] ${
+                isShuffle ? "text-[var(--color-primary)]" : ""
+              }`}
+            >
+              <ShuffleIcon />
+            </button>
+          </div>
+
+          {/* Volume */}
+          <div className="mt-4 flex items-center justify-center gap-2">
+            <span className="h-4 w-4">
+              <VolumeIcon />
+            </span>
+
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={volume}
+              onChange={handleVolumeChange}
+              aria-label="Volume"
+              className="music-range h-[2px] w-20 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        {/* Mobile main image */}
+        <div className="relative mx-auto mt-6 aspect-[1.35/1] w-full max-w-[360px] overflow-hidden sm:hidden">
+
+          <Image
+            src={currentTrack.image}
+            alt={currentTrack.title}
+            fill
+            sizes="100vw"
+            className="object-cover"
+          />
+
+          {/* Pink corners */}
+          <div className="absolute left-0 top-0 h-5 w-5 bg-[var(--color-primary)] [clip-path:polygon(0_0,100%_0,0_100%)]" />
+
+          <div className="absolute bottom-0 right-0 h-8 w-8 bg-[var(--color-primary)] [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
+
+          {/* Play button */}
+          <button
+            type="button"
+            onClick={() => setIsPlaying((previous) => !previous)}
+            aria-label={isPlaying ? "Pause track" : "Play track"}
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--color-primary)] bg-black/40 p-1 text-[var(--color-primary)]">
+              <PlayIcon playing={isPlaying} />
+            </span>
+          </button>
+
+          {/* Image title */}
+          <div className="absolute bottom-0 left-0 right-0 bg-black/75 px-3 py-2 text-center text-[7px] uppercase">
+            {currentTrack.title}
+          </div>
+        </div>
+
+        {/* Mobile navigation arrows */}
+        <div className="mt-6 flex items-center justify-center gap-3 sm:hidden">
+
+          <button
+            type="button"
+            onClick={playPrevious}
+            aria-label="Previous track"
+            className="flex h-7 w-7 items-center justify-center border border-white transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <ArrowLeft />
+          </button>
+
+          <button
+            type="button"
+            onClick={playNext}
+            aria-label="Next track"
+            className="flex h-7 w-7 items-center justify-center border border-white transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <ArrowRight />
+          </button>
+        </div>
+
+        {/* Desktop gallery */}
+        <div className="mx-auto mt-12 hidden max-w-[1100px] items-center gap-5 sm:flex">
+
+          {/* Previous arrow */}
+          <button
+            type="button"
+            onClick={playPrevious}
+            aria-label="Previous track"
+            className="flex h-7 w-7 shrink-0 items-center justify-center border border-white transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <ArrowLeft />
+          </button>
+
+          {/* Five images in one row */}
+          <div className="grid min-w-0 flex-1 grid-cols-5 gap-4">
+
             {tracks.map((track, index) => (
               <button
                 key={track.id}
                 type="button"
                 onClick={() => selectTrack(index)}
-                aria-label={`Play ${track.title}`}
+                disabled={!track.audio}
+                aria-label={
+                  track.audio
+                    ? `Play ${track.title}`
+                    : `${track.title} - no audio available`
+                }
                 aria-pressed={currentTrackIndex === index}
-                className={`group relative overflow-hidden text-left ${
+                className={`group relative min-w-0 overflow-hidden ${
                   currentTrackIndex === index
                     ? "ring-2 ring-[var(--color-primary)]"
                     : ""
@@ -349,31 +549,75 @@ export default function MusicPlayer() {
                 <div className="relative aspect-square">
                   <Image
                     src={track.image}
-                    alt={`${track.title} artwork`}
+                    alt={track.title}
                     fill
-                    sizes="(max-width: 640px) 33vw, 25vw"
+                    sizes="(max-width: 900px) 18vw, 200px"
                     className="object-cover transition duration-300 group-hover:scale-105"
                   />
 
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/30 transition group-hover:bg-black/50">
-                    <span className="text-2xl text-white">
-                      {currentTrackIndex === index && isPlaying
-                        ? "Ⅱ"
-                        : "▶"}
-                    </span>
-                  </div>
+                  {track.audio && currentTrackIndex === index && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/20">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[var(--color-primary)] bg-black/50 p-1 text-[var(--color-primary)]">
+                        <PlayIcon playing={isPlaying} />
+                      </span>
+                    </div>
+                  )}
                 </div>
 
-                <div className="bg-white/10 p-2 sm:p-3">
-                  <p className="truncate text-xs font-bold sm:text-sm">
-                    {track.title}
-                  </p>
-                </div>
+                {currentTrackIndex === index && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-black/75 px-1 py-2 text-center text-[8px]">
+                    YOU BELONG...
+                  </div>
+                )}
               </button>
             ))}
+
           </div>
+
+          {/* Next arrow */}
+          <button
+            type="button"
+            onClick={playNext}
+            aria-label="Next track"
+            className="flex h-7 w-7 shrink-0 items-center justify-center border border-white transition hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+          >
+            <ArrowRight />
+          </button>
         </div>
       </div>
+
+      <style jsx>{`
+        .music-range {
+          appearance: none;
+          -webkit-appearance: none;
+          background: var(--color-primary);
+          outline: none;
+        }
+
+        .music-range::-webkit-slider-thumb {
+          appearance: none;
+          -webkit-appearance: none;
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: white;
+          cursor: pointer;
+        }
+
+        .music-range::-moz-range-thumb {
+          width: 8px;
+          height: 8px;
+          border: none;
+          border-radius: 50%;
+          background: white;
+          cursor: pointer;
+        }
+
+        .music-range::-moz-range-track {
+          height: 2px;
+          background: var(--color-primary);
+        }
+      `}</style>
     </section>
   );
 }
