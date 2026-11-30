@@ -2,19 +2,21 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 
 import videoPoster from "../../assets/home/video_poster.jpg";
+import bottomLine from "../../assets/header/bottom_line.webp";
 
 const videos = [
   {
     id: 1,
     title: "LATEST VIDEO",
-    src: "/videos/video-crowd.mp4",
+    src: "/videoer/video-crowd.mp4",
   },
   {
     id: 2,
     title: "LATEST VIDEO",
-    src: "/videos/video-dj-crowd-2.mp4",
+    src: "/videoer/video-dj-crowd-2.mp4",
   },
 ];
 
@@ -68,20 +70,22 @@ export default function LatestVideo() {
   return (
     <section className="bg-black px-5 py-12 text-white sm:px-8 sm:py-16">
       <div className="mx-auto max-w-5xl">
-
         {/* Heading */}
         <div className="mb-7 flex flex-col items-center sm:mb-10">
           <h2 className="text-center text-[14px] font-medium tracking-[0.12em] sm:text-[20px]">
             LATEST VIDEO
           </h2>
 
-          {/* Pink decorative line */}
-          <div className="mt-2 h-[2px] w-16 bg-[var(--color-primary)] sm:w-24" />
+          {/* Pink decorative image */}
+          <Image
+            src={bottomLine}
+            alt=""
+            className="mt-2 w-16 sm:w-24"
+          />
         </div>
 
         {/* Video player */}
         <div className="relative mx-auto w-full max-w-[850px]">
-
           {/* Pink top-left corner */}
           <div className="absolute left-0 top-0 z-10 h-8 w-8 bg-[var(--color-primary)] [clip-path:polygon(0_0,100%_0,0_100%)] sm:h-12 sm:w-12" />
 
@@ -105,7 +109,6 @@ export default function LatestVideo() {
 
         {/* Navigation */}
         <div className="mt-5 flex items-center justify-center gap-3 sm:mt-7 sm:gap-4">
-
           {/* Previous button */}
           <button
             type="button"
@@ -135,7 +138,6 @@ export default function LatestVideo() {
             </span>
           </button>
         </div>
-
       </div>
     </section>
   );
