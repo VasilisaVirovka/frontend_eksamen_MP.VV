@@ -44,7 +44,7 @@ export default function Gallery() {
       <div className="mx-auto max-w-7xl">
         {/* Gallery heading */}
         <div className="flex h-[105px] flex-col items-center pt-1 sm:justify-center sm:pt-0">
-          <h2 className="text-center text-[12px] font-semibold leading-[14px] tracking-[0.08em] text-[var(--color-white)] sm:text-[18px] sm:leading-tight">
+          <h2 className="text-center text-[24px] font-semibold leading-[24px] tracking-[0.08em] text-[var(--color-white)] sm:text-[18px] sm:leading-tight">
             {/* Mobile heading */}
             <span className="block sm:hidden">
               NIGHT CLUB
