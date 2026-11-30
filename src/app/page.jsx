@@ -8,6 +8,7 @@ import Gallery from "../components/home/Gallery";
 import MusicPlayer from "../components/home/MusicPlayer";
 import LatestVideo from "../components/home/LatestVideo";
 import Testimonials from "../components/home/Testimonials";
+import RecentBlog from "../components/home/RecentBlog";
 import Newsletter from "../components/home/Newsletter";
 
 export default function Home() {
@@ -15,7 +16,7 @@ export default function Home() {
     <main>
       <Hero />
 
-      {/* Navigationen placeres under Hero på forsiden. */}
+      {/* Navigation under Hero */}
       <Header home />
 
       <Welcome />
@@ -24,6 +25,11 @@ export default function Home() {
       <MusicPlayer />
       <LatestVideo />
       <Testimonials />
+
+      {/* Mobile only */}
+      <RecentBlog />
+
+      {/* Mobile and desktop */}
       <Newsletter />
     </main>
   );
