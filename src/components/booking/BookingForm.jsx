@@ -158,7 +158,7 @@ export default function BookingForm({
     disabled:opacity-50
   `;
 
-  // === SELECTED TABLES ===
+  // === SELECTED TABLES ===   // Validate 
 
   const selectedTables = tables.filter((table) =>
     selectedTableIds.some(
@@ -166,15 +166,11 @@ export default function BookingForm({
     )
   );
 
-  // Calculate the total capacity of selected tables
-
   const totalCapacity = selectedTables.reduce(
     (total, table) =>
       total + Number(table.capacity),
     0
   );
-
-  // Check whether a selected table is occupied
 
   const hasOccupiedTable = selectedTableIds.some(
     (tableId) =>
@@ -186,8 +182,6 @@ export default function BookingForm({
   const validTableCount = isDemo
     ? selectedTableIds.length > 0
     : selectedTableIds.length === 1;
-
-  // Determine whether the booking can be submitted
 
   const canSubmit =
     !bookingDisabled &&
@@ -216,7 +210,7 @@ export default function BookingForm({
       return;
     }
 
-    // Validate the number of guests
+    // Validate 
 
     if (
       Number(data.guests) < 1 ||
@@ -234,7 +228,7 @@ export default function BookingForm({
     const eventDate =
       selectedEvent.doorsOpen ?? selectedEvent.date;
 
-    // Check whether the event is still available
+     // 
 
     if (
       !isDemo &&
@@ -299,8 +293,6 @@ export default function BookingForm({
         });
       }
 
-      // Reset form after successful booking
-
       reset();
       setStatus("success");
 
@@ -327,16 +319,11 @@ return (
     noValidate
     className="flex w-full flex-col gap-4 px-2 md:px-4 lg:px-6"
   >
-    {/* === FORM HEADING === */}
     <h2 className="mb-4 w-full text-left text-3xl font-semibold uppercase text-white">
       Book a Table
     </h2>
 
-    {/* === FORM FIELDS === */}
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-
-        {/* Name */}
-
         <div className="flex flex-col gap-2">
           <label
             htmlFor="booking-name"
@@ -361,9 +348,6 @@ return (
             </p>
           )}
         </div>
-
-        {/* Email */}
-
         <div className="flex flex-col gap-2">
           <label
             htmlFor="booking-email"
@@ -389,8 +373,6 @@ return (
           )}
         </div>
 
-        {/* Selected tables */}
-
         <div className="flex flex-col gap-2">
           <label
             htmlFor="booking-tables"
@@ -408,8 +390,6 @@ return (
             className={`${inputClass} cursor-default`}
           />
         </div>
-
-        {/* Number of guests */}
 
         <div className="flex flex-col gap-2">
           <label
@@ -443,8 +423,6 @@ return (
           )}
         </div>
 
-        {/* Selected event */}
-
         <div className="flex flex-col gap-2 sm:col-span-2">
           <label
             htmlFor="booking-event"
@@ -462,8 +440,6 @@ return (
             className={`${inputClass} cursor-default`}
           />
         </div>
-
-        {/* Optional comment */}
 
         <div className="flex flex-col gap-2 sm:col-span-2">
           <label
@@ -491,8 +467,6 @@ return (
 
       </div>
 
-      {/* Booking error */}
-
       {status === "error" && errorMessage && (
         <p
           role="alert"
@@ -502,15 +476,12 @@ return (
         </p>
       )}
 
-      {/* Table selection information */}
-
       {!bookingDisabled && selectedTableIds.length === 0 && (
         <p className="text-sm text-gray-400">
           Please select a table above to complete your booking.
         </p>
       )}
 
-      {/* Submit button */}
 
       <div className="mt-1 flex w-full justify-end">
         <button

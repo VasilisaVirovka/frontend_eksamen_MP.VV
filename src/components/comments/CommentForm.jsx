@@ -5,12 +5,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { commentSchema } from "../../lib/validations/commentSchema.js";
 import { useSubmitComment } from "../../hooks/comments/useSubmitComment.js";
 
+// === COMMENT FORM ===
+
 export default function CommentForm({ eventId, onCommentCreated }) {
-  // === CUSTOM HOOK ===
+
+  // === SUBMIT COMMENT HOOK ===
+
   const { submitComment, submitting, error } =
     useSubmitComment(eventId);
 
   // === FORM VALIDATION ===
+
   const {
     register,
     handleSubmit,
@@ -21,21 +26,47 @@ export default function CommentForm({ eventId, onCommentCreated }) {
   });
 
   // === HANDLE SUBMIT ===
+
   async function onSubmit(data) {
-    const newComment = await submitComment(data);
+
+    // Only send name and content to the API.
+    // Email is validated but not submitted.
+
+    const commentData = {
+      name: data.name,
+      content: data.content,
+    };
+
+    const newComment = await submitComment(commentData);
 
     if (newComment) {
-
       onCommentCreated?.(newComment);
-
-
       reset();
     }
   }
 
+  // === SHARED FIELD STYLING ===
+
+  const fieldStyle = `
+    w-full
+    border border-white/40
+    bg-transparent
+    px-4 py-4
+    text-sm text-white
+    placeholder:text-white/70
+    outline-none
+    transition-colors duration-200
+    focus:border-primary
+  `;
+
+  // === RETURN COMMENT FORM ===
+
   return (
-    <section className="text-white">
-      <h2 className="text-2xl uppercase">
+    <section className="w-full text-white">
+
+      {/* === FORM TITLE === */}
+
+      <h2 className="mb-8 text-2xl font-bold uppercase">
         Leave a comment
       </h2>
 
@@ -44,57 +75,133 @@ export default function CommentForm({ eventId, onCommentCreated }) {
         className="flex flex-col gap-4"
         noValidate
       >
-        {/* NAME */}
-        <label htmlFor="comment-name">Name</label>
 
-        <input
-          id="comment-name"
-          type="text"
-          placeholder="Your name"
-          maxLength={50}
-          {...register("name")}
-          className="border border-white/30 bg-transparent p-3"
-        />
+        {/* === NAME AND EMAIL ROW === */}
 
-        {errors.name && (
-          <p className="text-primary">
-            {errors.name.message}
-          </p>
-        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        {/* COMMENT */}
-        <label htmlFor="comment-content">Comment</label>
+          {/* === NAME FIELD === */}
 
-        <textarea
-          id="comment-content"
-          placeholder="Write your comment"
-          rows={5}
-          maxLength={500}
-          {...register("content")}
-          className="border border-white/30 bg-transparent p-3"
-        />
+          <div className="flex flex-col gap-2">
 
-        {errors.content && (
-          <p className="text-primary">
-            {errors.content.message}
-          </p>
-        )}
+            <label
+              htmlFor="comment-name"
+              className="sr-only"
+            >
+              Name
+            </label>
 
-        {/* API ERROR */}
+            <input
+              id="comment-name"
+              type="text"
+              placeholder="Your Name"
+              autoComplete="name"
+              maxLength={50}
+              aria-invalid={!!errors.name}
+              {...register("name")}
+              className={fieldStyle}
+            />
+
+            {errors.name && (
+              <p role="alert" className="text-sm text-primary">
+                {errors.name.message}
+              </p>
+            )}
+
+          </div>
+
+          {/* === EMAIL FIELD === */}
+
+          <div className="flex flex-col gap-2">
+
+            <label
+              htmlFor="comment-email"
+              className="sr-only"
+            >
+              Email
+            </label>
+
+            <input
+              id="comment-email"
+              type="email"
+              placeholder="Your Email"
+              autoComplete="email"
+              maxLength={254}
+              aria-invalid={!!errors.email}
+              {...register("email")}
+              className={fieldStyle}
+            />
+
+            {errors.email && (
+              <p role="alert" className="text-sm text-primary">
+                {errors.email.message}
+              </p>
+            )}
+
+          </div>
+
+        </div>
+
+        {/* === COMMENT FIELD === */}
+
+        <div className="flex flex-col gap-2">
+
+          <label
+            htmlFor="comment-content"
+            className="sr-only"
+          >
+            Comment
+          </label>
+
+          <textarea
+            id="comment-content"
+            placeholder="Your Comment"
+            rows={8}
+            maxLength={500}
+            aria-invalid={!!errors.content}
+            {...register("content")}
+            className={`${fieldStyle} min-h-48 resize-y`}
+          />
+
+          {errors.content && (
+            <p role="alert" className="text-sm text-primary">
+              {errors.content.message}
+            </p>
+          )}
+
+        </div>
+
+        {/* === SUBMIT ERROR === */}
+
         {error && (
-          <p className="text-primary">{error}</p>
+          <p role="alert" className="text-sm text-primary">
+            {error}
+          </p>
         )}
 
-        {/* SUBMIT BUTTON */}
+        {/* === SUBMIT BUTTON === */}
+
         <button
           type="submit"
           disabled={submitting}
-          className="border border-primary p-3 uppercase
-                     hover:bg-primary transition-colors
-                     disabled:opacity-50 cursor-pointer"
+          className="
+            min-w-32
+            self-end
+            border-y border-white
+            bg-transparent
+            px-6 py-3
+            text-sm font-medium uppercase
+            text-white
+            cursor-pointer
+            transition-colors duration-200
+            hover:text-primary
+            disabled:cursor-not-allowed
+            disabled:opacity-50
+          "
         >
-          {submitting ? "Submitting..." : "Post comment"}
+          {submitting ? "Submitting..." : "Submit"}
         </button>
+
       </form>
     </section>
   );

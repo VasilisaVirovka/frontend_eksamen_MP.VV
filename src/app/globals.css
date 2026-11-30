@@ -34,7 +34,7 @@ a {
    1. COLOR PALETTE
 ======================================== */
 
-:root {
+@theme {
   --color-primary: oklch(65% 0.24 9);
   --color-white: oklch(100% 0 0);
   --color-black: oklch(0% 0 0);
@@ -124,5 +124,54 @@ body {
 
   .table-grid::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* ========================================
+   IMAGE REVEAL ANIMATION
+======================================== */
+
+@keyframes image-reveal {
+  from {
+    opacity: 0.2;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.image-reveal {
+  animation: image-reveal 0.9s ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-reveal {
+    animation: none;
+  }
+}
+/* ========================================
+   COMMENT REVEAL ANIMATION
+======================================== */
+
+@keyframes comment-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.comment-reveal {
+  animation: comment-reveal 0.6s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-reveal {
+    animation: none;
   }
 }
