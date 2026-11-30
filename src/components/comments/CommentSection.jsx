@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useEventComments } from "../../hooks/comments/useEventComments.js";
 import { useCommentOwnership } from "../../hooks/comments/useCommentOwnership.js";
 import { useDeleteComment } from "../../hooks/comments/useDeleteComment.js";
@@ -7,8 +9,16 @@ import { useDeleteComment } from "../../hooks/comments/useDeleteComment.js";
 import CommentList from "./CommentList.jsx";
 import CommentForm from "./CommentForm.jsx";
 
+// === COMMENT SECTION ===
+
 export default function CommentSection({ eventId }) {
+
+  // === NEW COMMENT ANIMATION ===
+
+  const [newCommentId, setNewCommentId] = useState(null);
+
   // === EVENT COMMENTS ===
+
   const {
     comments,
     loading,
@@ -18,6 +28,7 @@ export default function CommentSection({ eventId }) {
   } = useEventComments(eventId);
 
   // === COMMENT OWNERSHIP ===
+
   const {
     saveOwnership,
     removeOwnership,
@@ -25,6 +36,7 @@ export default function CommentSection({ eventId }) {
   } = useCommentOwnership();
 
   // === DELETE COMMENT ===
+
   const {
     removeComment,
     deleting,
@@ -32,22 +44,23 @@ export default function CommentSection({ eventId }) {
   } = useDeleteComment();
 
   // === HANDLE CREATED COMMENT ===
-  function handleCommentCreated(newComment) {
-    // Tilføjer kommentaren til listen.
-    addComment(newComment);
 
-    // Gemmer ejerskabet i localStorage.
+  function handleCommentCreated(newComment) {
+
+    // Register the new comment for animation.
+    setNewCommentId(newComment.id);
+
+    addComment(newComment);
     saveOwnership(newComment.id);
   }
 
   // === HANDLE DELETE COMMENT ===
+
   async function handleDeleteComment(commentId) {
-    // Kontrollerer ejerskab.
     if (!isOwner(commentId)) {
       return;
     }
 
-    // Bekræfter sletningen.
     const confirmed = window.confirm(
       "Are you sure you want to delete this comment?"
     );
@@ -56,52 +69,86 @@ export default function CommentSection({ eventId }) {
       return;
     }
 
-    // Sletter kommentaren gennem API'et.
     const success = await removeComment(commentId);
 
     if (success) {
-      // Fjerner kommentaren fra listen.
       removeCommentFromList(commentId);
-
-      // Fjerner ejerskabet fra localStorage.
       removeOwnership(commentId);
     }
   }
 
-  // === LOADING ===
+  // === LOADING STATE ===
+
   if (loading) {
-    return <p>Loading comments...</p>;
+    return (
+      <p className="py-6 text-white/50">
+        Loading comments...
+      </p>
+    );
   }
 
-  // === ERROR ===
+  // === ERROR STATE ===
+
   if (error) {
-    return <p>{error}</p>;
+    return (
+      <p role="alert" className="py-6 text-primary">
+        {error}
+      </p>
+    );
   }
+
+  // === RETURN COMMENT SECTION ===
 
   return (
-    <section className="text-white">
-      <h2>Comments ({comments.length})</h2>
+    <section
+      className="
+        flex w-full flex-col
+        gap-6 md:gap-8
+        py-8 md:py-12
+        text-white
+      "
+    >
 
-      {/* COMMENT LIST */}
+      {/* === SECTION HEADER === */}
+
+      <header className="flex flex-col gap-3">
+        <h2 className="text-2xl font-bold uppercase">
+          Comments ({comments.length})
+        </h2>
+
+        <span
+          aria-hidden="true"
+          className="block h-0.5 w-16 bg-primary"
+        />
+      </header>
+
+      {/* === COMMENT LIST === */}
+
       <CommentList
         comments={comments}
+        newCommentId={newCommentId}
         isOwner={isOwner}
         onDelete={handleDeleteComment}
         deleting={deleting}
       />
 
-      {/* DELETE ERROR */}
+      {/* === DELETE ERROR === */}
+
       {deleteError && (
-        <p className="text-primary">
+        <p role="alert" className="text-primary">
           {deleteError}
         </p>
       )}
 
-      {/* COMMENT FORM */}
-      <CommentForm
-        eventId={eventId}
-        onCommentCreated={handleCommentCreated}
-      />
+      {/* === COMMENT FORM === */}
+
+      <div className="border-t border-white/10 pt-8">
+        <CommentForm
+          eventId={eventId}
+          onCommentCreated={handleCommentCreated}
+        />
+      </div>
+
     </section>
   );
 }

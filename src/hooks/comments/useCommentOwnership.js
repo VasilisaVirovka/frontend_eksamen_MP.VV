@@ -5,7 +5,7 @@ const STORAGE_KEY = "askexperts-owned-comments";
 const STORAGE_EVENT = "comment-ownership-changed";
 
 // === SUBSCRIBE ===
-// Lytter efter ændringer i localStorage.
+
 function subscribe(callback) {
   window.addEventListener("storage", callback);
   window.addEventListener(STORAGE_EVENT, callback);
@@ -17,13 +17,13 @@ function subscribe(callback) {
 }
 
 // === GET SNAPSHOT ===
-// Henter gemte kommentarer fra browseren.
+
 function getSnapshot() {
   return localStorage.getItem(STORAGE_KEY) || "[]";
 }
 
 // === SERVER SNAPSHOT ===
-// Serveren har ikke adgang til localStorage.
+
 function getServerSnapshot() {
   return "[]";
 }
@@ -75,7 +75,7 @@ export function useCommentOwnership() {
     return ownedComments.includes(commentId);
   }
 
-  // === RETURN ===
+
   return {
     saveOwnership,
     removeOwnership,

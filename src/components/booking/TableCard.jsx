@@ -20,36 +20,37 @@ export default function TableCard({
     ? "Your Booking"
     : isOccupied
       ? "Reserved"
-      : disabled
-        ? "Unavailable"
-        : isSelected
-          ? "Selected"
-          : "Available";
+      : isSelected
+        ? "Selected"
+        : "Available";
 
   // === CARD STYLING ===
 
   const cardStyle = isBookedByUser
     ? "cursor-default opacity-100"
-    : isDisabled
+    : isOccupied
       ? "cursor-not-allowed opacity-40"
-      : "cursor-pointer md:hover:scale-105";
+      : disabled
+        ? "cursor-not-allowed"
+        : "cursor-pointer md:hover:scale-105";
 
   // === IMAGE STYLING ===
+  // Lyserød markering omkring det valgte bord.
 
-  const imageStyle =
-    isBookedByUser || (isSelected && !isDisabled)
-      ? "scale-[1.03] ring-2 ring-white/70"
+  const imageStyle = isBookedByUser
+    ? "scale-[1.03] ring-2 ring-gray-400"
+    : isSelected && !isDisabled
+      ? "scale-[1.03] ring-2 ring-[oklch(65%_0.24_9)]"
       : "";
 
   // === STATUS COLOR ===
 
-  const statusColor = isBookedByUser
-    ? "text-white"
-    : isDisabled
+  const statusColor =
+    isBookedByUser || isOccupied
       ? "text-gray-400"
       : isSelected
-        ? "text-white"
-        : "text-green-400";
+        ? "text-[oklch(65%_0.24_9)]"
+        : "text-white";
 
   return (
     <button

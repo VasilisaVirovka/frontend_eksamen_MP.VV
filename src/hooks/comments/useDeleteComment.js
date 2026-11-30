@@ -12,17 +12,17 @@ export function useDeleteComment() {
     setError(null);
 
     try {
-      // Sletter kommentaren gennem API'et.
+
       await deleteComment(commentId);
 
       return true;
     } catch (error) {
-      // Gemmer eventuelle fejl.
+     
       setError(error.message);
 
       return false;
     } finally {
-      // Afslutter loading uanset resultatet.
+      
       setDeleting(false);
     }
   }
