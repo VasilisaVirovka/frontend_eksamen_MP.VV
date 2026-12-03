@@ -3,13 +3,59 @@
 
 import { useState } from "react";
 
+const API_URL = "https://backend-eksamen-mp-vv.onrender.com";
+
 export default function Newsletter() {
   const [email, setEmail] = useState("");
+  const [status, setStatus] = useState("idle");
+  const [message, setMessage] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
-    // Newsletter API integration is not configured yet.
+    setStatus("loading");
+    setMessage("");
+
+    try {
+      const response = await fetch(`${API_URL}/newsletters`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.status === 409) {
+        setStatus("error");
+        setMessage("This email address is already subscribed.");
+        return;
+      }
+
+      if (!response.ok) {
+        setStatus("error");
+        setMessage(
+          data.error?.message ||
+            "Something went wrong. Please try again."
+        );
+        return;
+      }
+
+      setStatus("success");
+      setMessage("Thank you! You are now subscribed.");
+      setEmail("");
+
+    } catch (error) {
+      console.error("Newsletter signup failed:", error);
+
+      setStatus("error");
+      setMessage(
+        "Unable to subscribe right now. Please try again later."
+      );
+    }
   }
 
   return (
@@ -46,21 +92,39 @@ export default function Newsletter() {
             id="newsletter-email"
             type="email"
             name="email"
+            autoComplete="email"
             placeholder="Enter Your Email"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
             required
-            className="w-full border-0 border-b border-white bg-transparent px-4 py-3 text-center text-[15px] font-medium text-white outline-none placeholder:text-white focus:border-[var(--color-primary)] md:flex-1 md:px-3 md:py-3 md:text-left md:text-[15px]"
+            disabled={status === "loading"}
+            className="w-full border-0 border-b border-white bg-transparent px-4 py-3 text-center text-[15px] font-medium text-white outline-none placeholder:text-white focus:border-[var(--color-primary)] disabled:opacity-50 md:flex-1 md:px-3 md:py-3 md:text-left md:text-[15px]"
           />
 
           {/* Subscribe button */}
           <button
             type="submit"
-            className="w-[150px] border-y border-white bg-transparent px-4 py-3 text-[15px] font-medium uppercase text-white transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] md:w-[150px] md:shrink-0 md:py-3 md:text-[15px]"
+            disabled={status === "loading"}
+            className="w-[150px] border-y border-white bg-transparent px-4 py-3 text-[15px] font-medium uppercase text-white transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-50 md:w-[150px] md:shrink-0 md:py-3 md:text-[15px]"
           >
-            Subscribe
+            {status === "loading" ? "Sending..." : "Subscribe"}
           </button>
         </form>
+
+        {/* Feedback */}
+        {message && (
+          <p
+            role="status"
+            aria-live="polite"
+            className={`mt-4 text-sm ${
+              status === "success"
+                ? "text-green-400"
+                : "text-red-400"
+            }`}
+          >
+            {message}
+          </p>
+        )}
 
       </div>
     </section>
