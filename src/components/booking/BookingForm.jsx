@@ -1,6 +1,8 @@
+
 "use client";
 
 import { useState } from "react";
+
 import {
   DEMO_STORAGE_KEY,
   DEMO_LAST_BOOKING_KEY,
@@ -11,16 +13,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { bookingSchema } from "@/lib/validations/bookingSchema";
 
-import {
-  createReservation,
-  getEventReservations,
-} from "@/lib/bookingApi";
+import { createReservation } from "@/lib/bookingApi";
 
 import { tables } from "@/data/tables";
 
-const DEMO_RESERVED_TABLES = [3, 8, 13];
-
 // === DEMO RESERVATIONS ===
+
+const DEMO_RESERVED_TABLES = [3, 8, 13];
 
 function getDemoReservations() {
   migrateDemoStorage();
@@ -158,7 +157,7 @@ export default function BookingForm({
     disabled:opacity-50
   `;
 
-  // === SELECTED TABLES ===   // Validate 
+  // === SELECTED TABLES ===
 
   const selectedTables = tables.filter((table) =>
     selectedTableIds.some(
@@ -210,7 +209,7 @@ export default function BookingForm({
       return;
     }
 
-    // Validate 
+    // === VALIDATE GUEST CAPACITY ===
 
     if (
       Number(data.guests) < 1 ||
@@ -228,7 +227,7 @@ export default function BookingForm({
     const eventDate =
       selectedEvent.doorsOpen ?? selectedEvent.date;
 
-     // 
+    // === VALIDATE EVENT DATE ===
 
     if (
       !isDemo &&
@@ -264,17 +263,15 @@ export default function BookingForm({
 
         // === REAL BOOKING ===
 
-        const currentReservations =
-          await getEventReservations(selectedEvent.id);
+        // Check the server-provided reservation data
+        // before creating a new reservation.
 
-        if (!Array.isArray(currentReservations)) {
-          throw new Error("Invalid reservation data.");
-        }
-
-        const isReserved = currentReservations.some(
-          (item) =>
-            String(item.table) ===
-            String(selectedTableIds[0])
+        const isReserved = selectedTableIds.some(
+          (tableId) =>
+            occupiedTableIds.some(
+              (occupiedId) =>
+                Number(occupiedId) === Number(tableId)
+            )
         );
 
         if (isReserved) {
@@ -294,6 +291,7 @@ export default function BookingForm({
       }
 
       reset();
+
       setStatus("success");
 
       onSuccess?.(reservation);
@@ -313,17 +311,18 @@ export default function BookingForm({
 
   // === FORM UI ===
 
-return (
-  <form
-    onSubmit={handleSubmit(onSubmit)}
-    noValidate
-    className="flex w-full flex-col gap-4 px-2 md:px-4 lg:px-6"
-  >
-    <h2 className="mb-4 w-full text-left text-3xl font-semibold uppercase text-white">
-      Book a Table
-    </h2>
+  return (
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="flex w-full flex-col gap-4 px-2 md:px-4 lg:px-6"
+    >
+      <h2 className="mb-4 w-full text-left text-3xl font-semibold uppercase text-white">
+        Book a Table
+      </h2>
 
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
         <div className="flex flex-col gap-2">
           <label
             htmlFor="booking-name"
@@ -348,6 +347,7 @@ return (
             </p>
           )}
         </div>
+
         <div className="flex flex-col gap-2">
           <label
             htmlFor="booking-email"
@@ -481,7 +481,6 @@ return (
           Please select a table above to complete your booking.
         </p>
       )}
-
 
       <div className="mt-1 flex w-full justify-end">
         <button

@@ -1,20 +1,21 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
-import { DEMO_STORAGE_KEY, migrateDemoStorage } from "@/lib/demoStorage";
+import { useMemo, useSyncExternalStore } from "react";
 
-import { getEventReservations } from "@/lib/bookingApi";
+import { DEMO_STORAGE_KEY } from "@/lib/demoStorage";
 
 // === DEMO CONFIG ===
+
 const DEMO_EVENT_ID = "demo-event";
 
 const DEMO_RESERVED_TABLES = [3, 8, 13];
 
-// === DEMO RESERVATIONS ===
-function getDemoReservations() {
-  migrateDemoStorage();
+// === DEMO RESERVATIONS SNAPSHOT ===
+
+function getDemoReservationsSnapshot() {
   if (typeof window === "undefined") {
-    return [];
+    return "[]";
   }
 
   try {
@@ -37,108 +38,84 @@ function getDemoReservations() {
       })
     );
 
-    return [...exampleReservations, ...reservations];
+    return JSON.stringify([
+      ...exampleReservations,
+      ...reservations,
+    ]);
   } catch (error) {
     console.error("Could not load demo reservations:", error);
 
-    return DEMO_RESERVED_TABLES.map((tableId) => ({
-      id: `demo-example-${tableId}`,
-      eventId: DEMO_EVENT_ID,
-      table: String(tableId),
-      isDemo: true,
-    }));
+    return JSON.stringify(
+      DEMO_RESERVED_TABLES.map((tableId) => ({
+        id: `demo-example-${tableId}`,
+        eventId: DEMO_EVENT_ID,
+        table: String(tableId),
+        isDemo: true,
+      }))
+    );
   }
 }
 
+// === SUBSCRIBE TO DEMO RESERVATIONS ===
+
+function subscribeToDemoReservations(callback) {
+  if (typeof window === "undefined") {
+    return () => {};
+  }
+
+  window.addEventListener(
+    "storage",
+    callback
+  );
+
+  window.addEventListener(
+    "demo-reservations-change",
+    callback
+  );
+
+  return () => {
+    window.removeEventListener(
+      "storage",
+      callback
+    );
+
+    window.removeEventListener(
+      "demo-reservations-change",
+      callback
+    );
+  };
+}
+
 // === RESERVATION STATE ===
-export default function useEventReservations(eventId) {
-  const [refreshKey, setRefreshKey] = useState(0);
 
-  const [result, setResult] = useState({
-    eventId: "",
-    reservations: [],
-    loading: false,
-    error: "",
-    loaded: false,
-    refreshKey: 0,
-  });
+export default function useEventReservations(
+  eventId,
+  initialReservations = []
+) {
+  const demoSnapshot = useSyncExternalStore(
+    subscribeToDemoReservations,
+    getDemoReservationsSnapshot,
+    () => "[]"
+  );
 
-  useEffect(() => {
-    if (!eventId) return;
+  const demoReservations = useMemo(
+    () => JSON.parse(demoSnapshot),
+    [demoSnapshot]
+  );
 
-    const controller = new AbortController();
+  const isDemo = eventId === DEMO_EVENT_ID;
 
-    async function loadReservations() {
-      setResult({
-        eventId,
-        reservations: [],
-        loading: true,
-        error: "",
-        loaded: false,
-        refreshKey,
-      });
+  const reservations = isDemo
+    ? demoReservations
+    : initialReservations;
 
-      try {
-        let data;
-
-        if (eventId === DEMO_EVENT_ID) {
-          data = getDemoReservations();
-        } else {
-
-          data = await getEventReservations(
-            eventId,
-            controller.signal
-          );
-        }
-
-        if (!Array.isArray(data)) {
-          throw new Error("Invalid reservation data.");
-        }
-
-        if (controller.signal.aborted) return;
-
-        setResult({
-          eventId,
-          reservations: data,
-          loading: false,
-          error: "",
-          loaded: true,
-          refreshKey,
-        });
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        console.error("Could not load reservations:", error);
-
-        setResult({
-          eventId,
-          reservations: [],
-          loading: false,
-          error: "Could not load table availability.",
-          loaded: false,
-          refreshKey,
-        });
-      }
-    }
-
-    loadReservations();
-
-    return () => controller.abort();
-  }, [eventId, refreshKey]);
-
-  const isCurrent =
-    result.eventId === eventId &&
-    result.refreshKey === refreshKey;
-
-  const isLoaded =
-    Boolean(eventId) &&
-    isCurrent &&
-    result.loaded;
+  const isLoaded = Boolean(eventId) &&
+    Array.isArray(reservations);
 
   const occupiedTableIds = isLoaded
     ? [
         ...new Set(
-          result.reservations
+          reservations
             .map((reservation) => Number(reservation.table))
             .filter(Number.isFinite)
         ),
@@ -146,22 +123,22 @@ export default function useEventReservations(eventId) {
     : [];
 
   function refreshReservations() {
-    setRefreshKey((previous) => previous + 1);
+    if (isDemo && typeof window !== "undefined") {
+      window.dispatchEvent(
+        new Event("demo-reservations-change")
+      );
+    } else {
+      window.location.reload();
+    }
   }
 
   return {
-    reservations: isLoaded ? result.reservations : [],
-
+    reservations,
     occupiedTableIds,
-
-    loading:
-      Boolean(eventId) &&
-      (!isCurrent || result.loading),
-
-    error: isCurrent ? result.error : "",
-
+    loading: false,
+    error: "",
     isLoaded,
-
     refreshReservations,
   };
 }
+

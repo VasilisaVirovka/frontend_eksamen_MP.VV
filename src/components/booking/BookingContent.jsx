@@ -1,8 +1,8 @@
+
 "use client";
 
 import {
   Suspense,
-  useEffect,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -16,8 +16,13 @@ import BookingForm from "./BookingForm.jsx";
 import useBooking from "@/hooks/booking/useBooking";
 import useEventReservations from "@/hooks/booking/useEventReservations";
 
-import { getEvents } from "@/lib/bookingApi";
-import { DEMO_STORAGE_KEY, DEMO_LAST_BOOKING_KEY, migrateDemoStorage } from "@/lib/demoStorage";
+import {
+  DEMO_STORAGE_KEY,
+  DEMO_LAST_BOOKING_KEY,
+  migrateDemoStorage,
+} from "@/lib/demoStorage";
+
+// === CLIENT STATE ===
 
 const subscribe = () => () => {};
 
@@ -30,6 +35,7 @@ function getServerSnapshot() {
 }
 
 // === DEMO EVENT ===
+
 function createDemoEvent() {
   const date = new Date();
 
@@ -46,6 +52,7 @@ function createDemoEvent() {
 }
 
 // === EVENT AVAILABILITY ===
+
 function isEventBookable(event) {
   if (!event) return false;
 
@@ -60,6 +67,8 @@ function isEventBookable(event) {
   return new Date(date) > new Date();
 }
 
+// === TABLE ID NORMALIZATION ===
+
 function normalizeTableIds(value) {
   if (value == null) return [];
 
@@ -72,10 +81,12 @@ function normalizeTableIds(value) {
     .filter((id) => Number.isInteger(id) && id > 0);
 }
 
-// === RESTORE BOOKING ===
+// === GET LAST DEMO BOOKING ===
+
 function getLastDemoBooking() {
-  migrateDemoStorage();
   if (typeof window === "undefined") return null;
+
+  migrateDemoStorage();
 
   try {
     const bookingId = localStorage.getItem(
@@ -120,9 +131,11 @@ function getLastDemoBooking() {
   }
 }
 
-// === CANCEL BOOKING ===
+// === CANCEL DEMO BOOKING ===
+
 function cancelDemoBooking(bookingId) {
   migrateDemoStorage();
+
   const stored = localStorage.getItem(DEMO_STORAGE_KEY);
   const reservations = stored ? JSON.parse(stored) : [];
 
@@ -149,8 +162,13 @@ function cancelDemoBooking(bookingId) {
 }
 
 // === BOOKING TABLES ===
-function BookingTables({ eventId, selectedEvent }) {
 
+function BookingTables({
+  eventId,
+  selectedEvent,
+  initialReservations = [],
+  reservationsError = "",
+}) {
   const isClient = useSyncExternalStore(
     subscribe,
     getClientSnapshot,
@@ -168,12 +186,17 @@ function BookingTables({ eventId, selectedEvent }) {
   const {
     occupiedTableIds,
     loading,
-    error,
+    error: hookError,
     isLoaded,
     refreshReservations,
   } = useEventReservations(
-    eventIsBookable ? eventId : ""
+    eventIsBookable ? eventId : "",
+    initialReservations
   );
+
+  const error = reservationsError || hookError;
+
+  // === CONFIRMED DEMO BOOKING ===
 
   const [confirmedReservation, setConfirmedReservation] =
     useState(() => {
@@ -199,6 +222,8 @@ function BookingTables({ eventId, selectedEvent }) {
     useState(false);
 
   const [cancelError, setCancelError] = useState("");
+
+  // === ACTIVE BOOKING ===
 
   const activeReservation = isClient
     ? confirmedReservation
@@ -226,6 +251,7 @@ function BookingTables({ eventId, selectedEvent }) {
     Boolean(activeReservation);
 
   // === BOOKING SUCCESS ===
+
   function handleBookingSuccess(reservation) {
     const newlyBookedTableIds = [...selectedTableIds];
 
@@ -245,6 +271,8 @@ function BookingTables({ eventId, selectedEvent }) {
     refreshReservations();
   }
 
+  // === CANCEL BOOKING ===
+
   function handleCancelBooking() {
     if (!activeReservation?.isDemo) return;
 
@@ -254,9 +282,7 @@ function BookingTables({ eventId, selectedEvent }) {
       cancelDemoBooking(activeReservation.bookingId);
 
       setConfirmedReservation(null);
-
       setConfirmedTableIds([]);
-
       setShowCancelConfirmation(false);
 
       refreshReservations();
@@ -268,6 +294,8 @@ function BookingTables({ eventId, selectedEvent }) {
       );
     }
   }
+
+  // === BOOKING UI ===
 
   return (
     <div className="w-full">
@@ -321,6 +349,7 @@ function BookingTables({ eventId, selectedEvent }) {
 
       {activeReservation && (
         <div className="mx-auto mt-12 max-w-2xl border-t border-white/20 pt-6">
+
           <h2 className="text-2xl font-medium uppercase">
             Your Booking
           </h2>
@@ -330,6 +359,7 @@ function BookingTables({ eventId, selectedEvent }) {
           </p>
 
           <div className="mt-6 flex flex-col gap-3 text-sm text-gray-300">
+
             <p>
               Event:{" "}
               <span className="text-white">
@@ -359,10 +389,12 @@ function BookingTables({ eventId, selectedEvent }) {
                 </span>
               </p>
             )}
+
           </div>
 
           {activeReservation.isDemo && (
             <div className="mt-8">
+
               {!showCancelConfirmation ? (
                 <button
                   type="button"
@@ -375,11 +407,13 @@ function BookingTables({ eventId, selectedEvent }) {
                 </button>
               ) : (
                 <div className="border border-white/20 p-5">
+
                   <p className="text-sm text-white">
                     Are you sure you want to cancel your booking?
                   </p>
 
                   <div className="mt-5 flex flex-wrap gap-4">
+
                     <button
                       type="button"
                       onClick={handleCancelBooking}
@@ -397,6 +431,7 @@ function BookingTables({ eventId, selectedEvent }) {
                     >
                       Keep Booking
                     </button>
+
                   </div>
                 </div>
               )}
@@ -409,77 +444,58 @@ function BookingTables({ eventId, selectedEvent }) {
                   {cancelError}
                 </p>
               )}
+
             </div>
           )}
+
         </div>
       )}
 
-{!activeReservation && (
-  <div className="mt-16">
-    <BookingForm
-      selectedEvent={selectedEvent}
-      selectedTableIds={selectedTableIds}
-      occupiedTableIds={occupiedTableIds}
-      bookingDisabled={
-        !eventIsBookable ||
-        !isLoaded ||
-        loading ||
-        Boolean(error)
-      }
-      onSuccess={handleBookingSuccess}
-    />
-  </div>
-)}
+      {!activeReservation && (
+        <div className="mt-16">
+          <BookingForm
+            selectedEvent={selectedEvent}
+            selectedTableIds={selectedTableIds}
+            occupiedTableIds={occupiedTableIds}
+            bookingDisabled={
+              !eventIsBookable ||
+              !isLoaded ||
+              loading ||
+              Boolean(error)
+            }
+            onSuccess={handleBookingSuccess}
+          />
+        </div>
+      )}
 
     </div>
   );
 }
 
-// === EVENT SELECTION ===
-function BookingContentInner() {
+// === BOOKING CONTENT ===
+
+function BookingContentInner({
+  initialEvents,
+  initialReservations,
+  initialSelectedEventId,
+  eventsError,
+  reservationsError,
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const selectedEventId =
-    searchParams.get("eventId") ?? "";
+    searchParams.get("eventId") ??
+    initialSelectedEventId ??
+    "";
 
-  const [events, setEvents] = useState([]);
+  const events = initialEvents ?? [];
 
-  const [eventsLoading, setEventsLoading] = useState(true);
-  const [eventsError, setEventsError] = useState("");
+  const eventsLoading = false;
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const eventsErrorMessage = eventsError ?? "";
 
-    async function loadEvents() {
-      try {
-        const data = await getEvents(controller.signal);
-
-        if (!Array.isArray(data)) {
-          throw new Error("Invalid event data.");
-        }
-
-        if (controller.signal.aborted) return;
-
-        setEvents(data);
-        setEventsError("");
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        console.error("Could not load events:", error);
-
-        setEventsError("Could not load events.");
-      } finally {
-        if (!controller.signal.aborted) {
-          setEventsLoading(false);
-        }
-      }
-    }
-
-    loadEvents();
-
-    return () => controller.abort();
-  }, []);
+  // === SORT EVENTS ===
 
   const sortedEvents = [...events].sort((a, b) => {
     const dateA = new Date(
@@ -493,9 +509,15 @@ function BookingContentInner() {
     return dateB - dateA;
   });
 
-  const upcomingEvents = sortedEvents.filter(
-    (event) => isEventBookable(event)
-  );
+  const upcomingEvents = sortedEvents
+    .filter((event) => isEventBookable(event))
+    .sort(
+      (a, b) =>
+        new Date(a.doorsOpen ?? a.date) -
+        new Date(b.doorsOpen ?? b.date)
+    );
+
+  // === AVAILABLE EVENTS ===
 
   const demoEvent = createDemoEvent();
 
@@ -506,11 +528,7 @@ function BookingContentInner() {
 
   const defaultEvent =
     upcomingEvents.length > 0
-      ? [...upcomingEvents].sort(
-          (a, b) =>
-            new Date(a.doorsOpen ?? a.date) -
-            new Date(b.doorsOpen ?? b.date)
-        )[0]
+      ? upcomingEvents[0]
       : demoEvent;
 
   const selectedEvent = selectedEventId
@@ -524,6 +542,8 @@ function BookingContentInner() {
     ? String(selectedEvent.id)
     : "";
 
+  // === EVENT CHANGE ===
+
   function handleEventChange(eventId) {
     if (eventId) {
       router.push(
@@ -534,6 +554,8 @@ function BookingContentInner() {
     }
   }
 
+  // === BOOKING UI ===
+
   return (
     <div className="w-full pb-24">
 
@@ -542,12 +564,12 @@ function BookingContentInner() {
         selectedEventId={activeEventId}
         onEventChange={handleEventChange}
         loading={eventsLoading}
-        error={eventsError}
+        error={eventsErrorMessage}
       />
 
       {selectedEventId &&
         !eventsLoading &&
-        !eventsError &&
+        !eventsErrorMessage &&
         !selectedEvent && (
           <p
             role="alert"
@@ -558,19 +580,32 @@ function BookingContentInner() {
         )}
 
       {!eventsLoading &&
-        !eventsError &&
+        !eventsErrorMessage &&
         selectedEvent && (
           <BookingTables
             key={activeEventId}
             eventId={activeEventId}
             selectedEvent={selectedEvent}
+            initialReservations={
+              selectedEvent.isDemo
+                ? []
+                : initialReservations ?? []
+            }
+            reservationsError={
+              selectedEvent.isDemo
+                ? ""
+                : reservationsError ?? ""
+            }
           />
         )}
+
     </div>
   );
 }
 
-export default function BookingContent() {
+// === EXPORT ===
+
+export default function BookingContent(props) {
   return (
     <Suspense
       fallback={
@@ -579,7 +614,7 @@ export default function BookingContent() {
         </p>
       }
     >
-      <BookingContentInner />
+      <BookingContentInner {...props} />
     </Suspense>
   );
 }
