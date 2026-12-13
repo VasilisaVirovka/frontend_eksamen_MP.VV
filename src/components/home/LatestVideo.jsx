@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 
 import videoPoster from "../../assets/home/video_poster.jpg";
-import bottomLine from "../../assets/header/bottom_line.webp";
+import pinkLine from "../../assets/header/pink_line.svg";
 
 const videos = [
   {
@@ -78,7 +78,7 @@ export default function LatestVideo() {
 
           {/* Pink decorative image */}
           <Image
-            src={bottomLine}
+            src={pinkLine}
             alt=""
             className="mt-2 w-16 sm:w-24"
           />

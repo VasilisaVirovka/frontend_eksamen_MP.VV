@@ -3,6 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import pinkLine from "../../assets/header/pink_line.svg";
 
 import trackThumb from "../../assets/home/track_thumb.jpg";
 import track1 from "../../assets/home/track1.jpg";
@@ -254,10 +255,20 @@ export default function MusicPlayer() {
     <section className="bg-black px-5 pb-12 pt-9 text-white sm:px-8 sm:pb-20 sm:pt-14">
       <div className="mx-auto max-w-[1200px]">
 
-        {/* Heading */}
-        <h2 className="mb-8 text-center text-[12px] font-medium tracking-[0.12em] sm:mb-12 sm:text-[17px]">
-          NIGHT CLUB TRACK
-        </h2>
+       
+{/* Heading */}
+<div className="mb-8 flex flex-col items-center sm:mb-12">
+  <h2 className="text-center text-[12px] font-medium tracking-[0.12em] sm:text-[17px]">
+    NIGHT CLUB TRACK
+  </h2>
+
+  <Image
+    src={pinkLine}
+    alt=""
+    className="mt-2 h-auto w-[130px] object-contain"
+  />
+</div>
+
 
         {/* Audio */}
         <audio

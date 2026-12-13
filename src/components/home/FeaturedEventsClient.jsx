@@ -4,7 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import bottomLine from "../../assets/header/bottom_line.webp";
+import pinkLine from "../../assets/header/pink_line.svg";
 
 const API_URL = "https://backend-eksamen-mp-vv.onrender.com";
 
@@ -89,7 +89,7 @@ export default function FeaturedEventsClient({ events, error }) {
           </h2>
 
           <Image
-            src={bottomLine}
+            src={pinkLine}
             alt=""
             className="mt-2 h-auto w-40 object-contain"
             priority

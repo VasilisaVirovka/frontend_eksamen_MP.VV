@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import bottomLine from "../../assets/header/bottom_line.webp";
+import pinkLine from "../../assets/header/pink_line.svg";
 
 const API_URL = "https://backend-eksamen-mp-vv.onrender.com";
 
@@ -51,7 +51,7 @@ export default async function Gallery() {
         </h2>
 
         <Image
-          src={bottomLine}
+          src={pinkLine}
           alt=""
           className="mt-2 h-auto w-32 object-contain"
           priority
