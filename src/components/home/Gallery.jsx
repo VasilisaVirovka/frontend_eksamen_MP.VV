@@ -1,7 +1,4 @@
 
-"use client";
-
-import { useEffect, useState } from "react";
 import Image from "next/image";
 import bottomLine from "../../assets/header/bottom_line.webp";
 
@@ -17,43 +14,36 @@ const desktopLayouts = [
   "sm:col-span-5",
 ];
 
-export default function Gallery() {
-  const [photos, setPhotos] = useState([]);
+export default async function Gallery() {
+  let photos = [];
 
-  useEffect(() => {
-    async function fetchGallery() {
-      try {
-        const response = await fetch(`${API_URL}/gallery`);
+  try {
+    const response = await fetch(`${API_URL}/gallery`, {
+      cache: "no-store",
+    });
 
-        if (!response.ok) {
-          throw new Error("Kunne ikke hente billeder fra galleriet");
-        }
-
-        const data = await response.json();
-        setPhotos(data.slice(0, 7));
-      } catch (error) {
-        console.error("Fejl ved hentning af gallery:", error);
-      }
+    if (!response.ok) {
+      throw new Error("Kunne ikke hente billeder fra galleriet");
     }
 
-    fetchGallery();
-  }, []);
+    const data = await response.json();
+    photos = data.slice(0, 7);
+  } catch (error) {
+    console.error("Fejl ved hentning af gallery:", error);
+  }
 
   return (
     <section className="w-full overflow-hidden bg-[var(--color-black)] px-0 pb-0 sm:pb-12">
 
-      {/* Gallery heading */}
       <div className="flex h-[105px] flex-col items-center pt-1 sm:justify-center sm:pt-0">
         <h2 className="text-center text-[24px] font-semibold leading-[24px] tracking-[0.08em] text-[var(--color-white)] sm:text-[18px] sm:leading-tight">
 
-          {/* Mobile heading */}
           <span className="block sm:hidden">
             NIGHT CLUB
             <br />
             GALLERY
           </span>
 
-          {/* Desktop heading */}
           <span className="hidden sm:block">
             NIGHT CLUB GALLERY
           </span>
@@ -68,7 +58,6 @@ export default function Gallery() {
         />
       </div>
 
-      {/* Full bleed gallery images */}
       <div className="grid w-full grid-cols-1 gap-0 sm:auto-rows-[128px] sm:grid-cols-12">
 
         {photos.map((photo, index) => (
