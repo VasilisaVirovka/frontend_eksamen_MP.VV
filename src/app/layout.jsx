@@ -6,7 +6,7 @@ import Footer from "../components/global/Footer.jsx";
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="da">
+   <html lang="da" data-scroll-behavior="smooth">
       <body>
         <Header />
         {children}
