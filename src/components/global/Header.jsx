@@ -5,8 +5,6 @@
 // 1. IMPORTS
 // ========================================
 
-import { useEffect, useState } from "react";
-
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -33,38 +31,8 @@ const links = [
 export default function Header({ home = false }) {
   const pathname = usePathname();
 
-  // State til mobilmenuen.
-  const [open, setOpen] = useState(false);
-
   // ========================================
-  // 4. MOBILMENU FUNKTIONALITET
-  // ========================================
-
-  useEffect(() => {
-    if (!open) return;
-
-    // Luk menuen med Escape.
-    const handleEscape = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-
-    // Forhindrer scrolling bag mobilmenuen.
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    // Cleanup.
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
-  // ========================================
-  // 5. SKJUL GLOBAL HEADER PÅ FORSIDEN
+  // 4. SKJUL GLOBAL HEADER PÅ FORSIDEN
   // ========================================
 
   // Den globale Header i layout.jsx skal ikke vises
@@ -74,14 +42,13 @@ export default function Header({ home = false }) {
   }
 
   // ========================================
-  // 6. HEADER
+  // 5. HEADER
   // ========================================
 
   return (
-    <header 
-className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[var(--color-primary)] bg-black text-white`}
->
-
+    <header
+      className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[var(--color-primary)] bg-black text-white`}
+    >
       {/* Dekorativt hjørne øverst til venstre. */}
       <span
         aria-hidden="true"
@@ -95,14 +62,13 @@ className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[v
       />
 
       {/* ========================================
-          7. HEADER NAVIGATION
+          6. HEADER NAVIGATION
       ======================================== */}
 
       <nav
         aria-label="Main navigation"
         className="container-content relative z-10 flex items-center justify-between gap-8 py-5 max-[700px]:px-10"
       >
-
         {/* LOGO */}
 
         <Link
@@ -119,7 +85,7 @@ className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[v
         </Link>
 
         {/* ========================================
-            8. DESKTOP NAVIGATION
+            7. DESKTOP NAVIGATION
         ======================================== */}
 
         <ul className="ml-auto flex items-center gap-8 max-[700px]:hidden">
@@ -144,65 +110,78 @@ className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[v
         </ul>
 
         {/* ========================================
-            9. BURGERKNAP
+            8. BURGERKNAP
         ======================================== */}
 
         <button
           type="button"
           className="ml-auto hidden cursor-pointer text-3xl leading-none max-[700px]:block"
           aria-label="Open menu"
-          aria-expanded={open}
           aria-controls="mobile-menu"
-          onClick={() => setOpen(true)}
+          popoverTarget="mobile-menu"
+          popoverTargetAction="show"
         >
           ☰
         </button>
       </nav>
 
       {/* ========================================
-          10. MOBILMENU
+          9. MOBILMENU – NATIVE POPOVER API
       ======================================== */}
 
-      {open && (
-        <aside
-          id="mobile-menu"
-          aria-label="Mobile menu"
-          className="fixed inset-0 z-50 flex flex-col bg-black/50 text-white backdrop-blur-sm min-[701px]:hidden"
+      <aside
+        id="mobile-menu"
+        popover="auto"
+        aria-label="Mobile menu"
+        className="fixed inset-0 m-0 h-dvh w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-white min-[701px]:hidden"
+      >
+        {/* BAGGRUND – KLIK FOR AT LUKKE */}
+
+        <button
+          type="button"
+          aria-label="Close menu"
+          popoverTarget="mobile-menu"
+          popoverTargetAction="hide"
+          className="absolute inset-0 h-full w-full cursor-default bg-black/50 backdrop-blur-sm"
+        />
+
+        {/* LUK-KNAP */}
+
+        <button
+          type="button"
+          aria-label="Close menu"
+          popoverTarget="mobile-menu"
+          popoverTargetAction="hide"
+          className="absolute top-6 right-8 z-20 flex h-11 w-11 cursor-pointer items-center justify-center text-4xl leading-none text-white transition-colors duration-300 hover:text-[var(--color-primary)]"
         >
+          ×
+        </button>
 
-          {/* LUK-KNAP */}
+        {/* MOBIL NAVIGATION */}
 
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setOpen(false)}
-            className="absolute top-6 right-8 z-20 flex h-11 w-11 cursor-pointer items-center justify-center text-4xl leading-none text-white transition-colors duration-300 hover:text-[var(--color-primary)]"
-          >
-            ×
-          </button>
-
-          {/* MOBIL NAVIGATION */}
-
-          <nav
-            aria-label="Mobile navigation"
-            className="flex flex-1 items-center justify-center"
-          >
-            <ul className="flex flex-col items-center gap-8 text-center">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="text-xl font-medium uppercase transition-colors duration-300 hover:text-[var(--color-primary)] active:text-[var(--color-primary)] focus-visible:text-[var(--color-primary)]"
-                  >
-                    {link.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>
-      )}
+        <nav
+          aria-label="Mobile navigation"
+          className="relative z-10 flex h-full items-center justify-center"
+        >
+          <ul className="flex flex-col items-center gap-8 text-center">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  onClick={() =>
+                    document.getElementById("mobile-menu")?.hidePopover()
+                  }
+                  className="text-xl font-medium uppercase transition-colors duration-300 hover:text-[var(--color-primary)] active:text-[var(--color-primary)] focus-visible:text-[var(--color-primary)]"
+                >
+                  {link.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
     </header>
   );
 }
+
+
