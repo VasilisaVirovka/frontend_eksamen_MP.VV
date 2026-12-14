@@ -77,11 +77,13 @@ export default function LatestVideo() {
           </h2>
 
           {/* Pink decorative image */}
-          <Image
-            src={pinkLine}
-            alt=""
-            className="mt-2 w-16 sm:w-24"
-          />
+         
+<Image
+  src={pinkLine}
+  alt=""
+  className="mt-2 h-auto w-[130px] object-contain"
+/>
+
         </div>
 
         {/* Video player */}
