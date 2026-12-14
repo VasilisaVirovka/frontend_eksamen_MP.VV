@@ -78,7 +78,9 @@ export default function Header({ home = false }) {
   // ========================================
 
   return (
-    <header className="relative w-full border-y border-[var(--color-primary)] bg-black text-white">
+    <header 
+className={`${home ? "sticky top-0 z-40" : "relative"} w-full border-y border-[var(--color-primary)] bg-black text-white`}
+>
 
       {/* Dekorativt hjørne øverst til venstre. */}
       <span
