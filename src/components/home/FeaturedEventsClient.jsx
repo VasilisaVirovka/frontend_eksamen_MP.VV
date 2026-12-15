@@ -4,6 +4,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import { motion } from "motion/react";
 import pinkLine from "../../assets/header/pink_line.svg";
 
 const API_URL = "https://backend-eksamen-mp-vv.onrender.com";
@@ -12,25 +13,24 @@ export default function FeaturedEventsClient({ events, error }) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   function formatEventDate(dateString) {
-    const date = new Date(dateString);
+    if (!dateString) return "";
 
-    const dateFormatted = date.toLocaleDateString("en-US", {
-      month: "long",
+    return new Date(dateString).toLocaleDateString("en-GB", {
       day: "numeric",
+      month: "long",
+      year: "numeric",
       timeZone: "Europe/Copenhagen",
     });
+  }
 
-    const timeFormatted = date.toLocaleTimeString("en-GB", {
+  function formatEventTime(dateString) {
+    if (!dateString) return "";
+
+    return new Date(dateString).toLocaleTimeString("en-GB", {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "Europe/Copenhagen",
     });
-
-    return `${dateFormatted} - ${timeFormatted}`;
-  }
-
-  function handleSlide(index) {
-    setActiveIndex(index);
   }
 
   function renderEventCard(event) {
@@ -41,48 +41,99 @@ export default function FeaturedEventsClient({ events, error }) {
       : null;
 
     return (
-      <article
+      <motion.article
         key={event.id}
-        className="w-full min-w-0 overflow-hidden"
+        className="flex h-full w-full min-w-0 flex-col overflow-hidden bg-[var(--color-black)]"
+        whileHover={{ y: -5 }}
+        transition={{ duration: 0.3, ease: "easeOut" }}
       >
         <Link
           href={`/events/${event.slug}`}
           aria-label={`View ${event.title}`}
-          className="block aspect-[5/3] overflow-hidden"
+          className="group relative block aspect-[5/3] overflow-hidden"
         >
           {imageUrl ? (
-            <img
+            <Image
               src={imageUrl}
               alt={event.asset?.alt || event.title}
-              className="h-full w-full object-cover"
+              fill
+              sizes="(max-width: 639px) 100vw, 50vw"
+              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              unoptimized
             />
           ) : (
-            <div className="flex h-full items-center justify-center bg-[var(--color-black)] text-sm text-[var(--color-white)]">
+            <div className="flex h-full items-center justify-center bg-neutral-900 text-sm text-white">
               Image unavailable
             </div>
           )}
+
+          <motion.div
+            className="absolute inset-0 bg-black/50"
+            initial={{ opacity: 0 }}
+            whileHover={{ opacity: 1 }}
+            transition={{ duration: 0.3 }}
+          />
         </Link>
 
-        <Link
-          href={`/booking?eventId=${event.id}`}
-          className="flex min-h-[35px] items-center justify-between gap-2 bg-[var(--color-primary)] px-3 py-2 text-[11px] text-[var(--color-white)] sm:min-h-[25px] sm:py-1 sm:text-[10px]"
-        >
-          <span className="min-w-0 font-medium">
-            {event.title}
-          </span>
+        <div className="flex flex-1 flex-col">
+          <div className="flex min-h-[38px] items-center justify-between gap-3 bg-[var(--color-primary)] px-3 py-2 text-[11px] text-white">
+            <span className="min-w-0 font-semibold uppercase">
+              {event.title}
+            </span>
 
-          <span className="shrink-0">
-            {formatEventDate(event.date)}
-          </span>
-        </Link>
-      </article>
+            <time
+              dateTime={event.date}
+              className="shrink-0 text-right"
+            >
+              {formatEventDate(event.date)}
+            </time>
+          </div>
+
+          <div className="flex flex-1 flex-col px-3 py-4 text-white">
+            <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--color-white)]">
+              <span>
+                TIME: {formatEventTime(event.date)}
+              </span>
+
+              {event.doorsOpen && (
+                <span>
+                  DOORS: {formatEventTime(event.doorsOpen)}
+                </span>
+              )}
+            </div>
+
+            <p className="mb-3 text-xs leading-relaxed text-gray-300">
+              {event.excerpt}
+            </p>
+
+            <p className="mb-5 text-xs font-medium uppercase tracking-wide text-[var(--color-primary)]">
+              {event.location}
+            </p>
+
+            <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
+              <Link
+                href={`/events/${event.slug}`}
+                className="border-b border-white px-1 py-2 text-[10px] font-semibold uppercase text-white transition-colors hover:border-[var(--color-primary)] hover:text-[var(--color-primary)]"
+              >
+                Read More
+              </Link>
+
+              <Link
+                href={`/booking?eventId=${event.id}`}
+                className="bg-[var(--color-primary)] px-4 py-2 text-[10px] font-bold uppercase text-white transition-all duration-300 hover:brightness-125 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              >
+                Book Now
+              </Link>
+            </div>
+          </div>
+        </div>
+      </motion.article>
     );
   }
 
   return (
     <section className="bg-[var(--color-black)] px-5 py-10 sm:px-8 sm:py-8">
       <div className="mx-auto max-w-[1060px]">
-
         <div className="mb-7 flex flex-col items-center sm:mb-8">
           <h2 className="text-center text-2xl font-semibold tracking-[0.08em] text-[var(--color-white)] sm:text-xl">
             FEATURED EVENTS
@@ -97,7 +148,7 @@ export default function FeaturedEventsClient({ events, error }) {
         </div>
 
         {error && (
-          <p className="py-8 text-center text-sm text-[var(--color-white)]">
+          <p className="py-8 text-center text-sm text-white">
             Could not load events.
           </p>
         )}
@@ -122,7 +173,7 @@ export default function FeaturedEventsClient({ events, error }) {
               </div>
             </div>
 
-            <div className="hidden grid-cols-2 gap-3 sm:grid">
+            <div className="hidden grid-cols-2 gap-5 sm:grid">
               {events.map((event) => renderEventCard(event))}
             </div>
 
@@ -132,7 +183,7 @@ export default function FeaturedEventsClient({ events, error }) {
                   <button
                     key={event.id}
                     type="button"
-                    onClick={() => handleSlide(index)}
+                    onClick={() => setActiveIndex(index)}
                     aria-label={`Show event ${index + 1}: ${event.title}`}
                     aria-current={activeIndex === index}
                     className={`h-[20px] w-[20px] transition-colors duration-300 ${
@@ -148,7 +199,7 @@ export default function FeaturedEventsClient({ events, error }) {
         )}
 
         {!error && events.length === 0 && (
-          <p className="py-8 text-center text-sm text-[var(--color-white)]">
+          <p className="py-8 text-center text-sm text-white">
             No featured events available.
           </p>
         )}
