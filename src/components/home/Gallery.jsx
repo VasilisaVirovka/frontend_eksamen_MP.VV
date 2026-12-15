@@ -1,18 +1,9 @@
 
 import Image from "next/image";
 import pinkLine from "../../assets/header/pink_line.svg";
+import GalleryClient from "./GalleryClient";
 
 const API_URL = "https://backend-eksamen-mp-vv.onrender.com";
-
-const desktopLayouts = [
-  "sm:col-span-3",
-  "sm:col-span-2",
-  "sm:col-span-4",
-  "sm:col-span-3",
-  "sm:col-span-3",
-  "sm:col-span-4",
-  "sm:col-span-5",
-];
 
 export default async function Gallery() {
   let photos = [];
@@ -34,10 +25,8 @@ export default async function Gallery() {
 
   return (
     <section className="w-full overflow-hidden bg-[var(--color-black)] px-0 pb-0 sm:pb-12">
-
       <div className="flex h-[105px] flex-col items-center pt-1 sm:justify-center sm:pt-0">
         <h2 className="text-center text-[24px] font-semibold leading-[24px] tracking-[0.08em] text-[var(--color-white)] sm:text-[18px] sm:leading-tight">
-
           <span className="block sm:hidden">
             NIGHT CLUB
             <br />
@@ -47,7 +36,6 @@ export default async function Gallery() {
           <span className="hidden sm:block">
             NIGHT CLUB GALLERY
           </span>
-
         </h2>
 
         <Image
@@ -58,26 +46,9 @@ export default async function Gallery() {
         />
       </div>
 
-      <div className="grid w-full grid-cols-1 gap-0 sm:auto-rows-[128px] sm:grid-cols-12">
-
-        {photos.map((photo, index) => (
-          <div
-            key={photo.id}
-            className={`col-span-1 w-full overflow-hidden ${desktopLayouts[index]}`}
-          >
-            <Image
-              src={`${API_URL}${photo.asset.url}`}
-              alt={photo.asset.alt || "Night Club Gallery"}
-              width={photo.asset.width}
-              height={photo.asset.height}
-              className="h-auto w-full object-cover sm:h-full"
-              sizes="100vw"
-            />
-          </div>
-        ))}
-
-      </div>
+      <GalleryClient photos={photos} />
     </section>
   );
 }
+
 
